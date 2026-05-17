@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpyCam — Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --cyan:#00ffcc; --dark:#050a0e; --panel:#0b1420; --panel2:#0d1a28; --border:#1a2a3a; --text:#c8d8e8; --muted:#456070; }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--dark);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;}
+ 
+  .topbar{height:56px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:14px;position:sticky;top:0;z-index:100;}
+  .topbar-logo{display:flex;align-items:center;gap:10px;}
+  .topbar-logo svg{width:22px;height:22px;fill:var(--cyan);}
+  .topbar-logo span{font-family:'Share Tech Mono',monospace;color:var(--cyan);font-size:14px;letter-spacing:2px;}
+  .topbar-sep{flex:1;}
+  .topbar-link{padding:7px 14px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);border-radius:3px;letter-spacing:1px;text-transform:uppercase;transition:all .2s;}
+  .topbar-link:hover{border-color:var(--cyan);color:var(--cyan);}
+ 
+  .container{max-width:860px;margin:0 auto;padding:32px 20px;}
+ 
+  .profile-header{display:flex;align-items:center;gap:24px;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:28px 32px;margin-bottom:24px;}
+  .avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#0d2030,#1a4060);border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:28px;color:var(--cyan);flex-shrink:0;}
+  .profile-meta h2{font-size:22px;color:#fff;margin-bottom:4px;}
+  .profile-meta p{font-size:13px;color:var(--muted);font-family:'Share Tech Mono',monospace;}
+ 
+  .section-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:14px;margin-top:28px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+ 
+  .log-card{background:var(--panel2);border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+  .log-table{width:100%;border-collapse:collapse;}
+  .log-table th{padding:10px 16px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;text-align:left;background:rgba(0,0,0,.2);}
+  .log-table td{padding:10px 16px;font-family:'Share Tech Mono',monospace;font-size:12px;border-top:1px solid rgba(26,42,58,.6);}
+  .log-table tr:hover td{background:rgba(255,255,255,.02);}
+  .empty{text-align:center;color:var(--muted);padding:32px;}
+ 
+  .back-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--muted);font-size:13px;margin-bottom:20px;transition:color .2s;}
+  .back-btn:hover{color:var(--cyan);}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-12.5c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5zm0 7c-1.38 0-2.5-1.12-2.5-2.5S10.62 9.5 12 9.5s2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+    <span>SpyCam</span>
+  </div>
+  <div class="topbar-sep"></div>
+  <a href="/dashboard" class="topbar-link">← Dashboard</a>
+  <a href="/logout"    class="topbar-link">Logout</a>
+</div>
+ 
+<div class="container">
+  <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+ 
+  <div class="profile-header">
+    <div class="avatar">{{ user['username'][0].upper() }}</div>
+    <div class="profile-meta">
+      <h2>{{ user['username'] }}</h2>
+      <p>{{ user['email'] or 'No email set' }}</p>
+      <p style="margin-top:4px;color:#2a5a3a">Member since {{ user['created'][:10] }}</p>
+    </div>
+  </div>
+ 
+  <div class="section-title">Detection History (last 20 sessions)</div>
+ 
+  <div class="log-card">
+    {% if logs %}
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Time</th>
+          <th>X</th>
+          <th>Y</th>
+          <th>Radius</th>
+          <th>Risk Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in logs %}
+        <tr>
+          <td style="color:var(--muted)">{{ row['id'] }}</td>
+          <td>{{ row['det_time'] }}</td>
+          <td>{{ row['x'] }}</td>
+          <td>{{ row['y'] }}</td>
+          <td>{{ row['radius'] }}</td>
+          <td style="color:{% if row['risk_score'] > 60 %}var(--red){% elif row['risk_score'] > 30 %}#ff8800{% else %}var(--cyan){% endif %}">
+            {{ row['risk_score'] }}%
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No detections saved yet. Run a scan and click Save Session.</div>
+    {% endif %}
+  </div>
+</div>
+</body>
+</html>
